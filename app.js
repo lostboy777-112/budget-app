@@ -83,8 +83,8 @@ function budgetRemainPace(totalBudget, remain, pace) {
   const pct = Math.max(-999, Math.min(999, Math.round(remain / totalBudget * 100)));
   const width = Math.max(0, Math.min(100, pct));
   let cls = "";
-  if (pct < 0) cls = "danger";
-  else if (pace && pace.status === "current" && pct < pace.pct) cls = "warn";
+  if (pct <= 20) cls = "danger";
+  else if (pct <= 50) cls = "warn";
   const shown = pct < 0 ? `−${Math.abs(pct)}%` : `${pct}%`;
   return { text: `予算の残り ${shown}`, pct, width, cls };
 }
@@ -96,7 +96,9 @@ function categoryRemainBar(budget, spent, pace) {
     return { remain, pct: null, width: s > 0 ? 100 : 0, cls: "" };
   }
   const pct = Math.max(0, Math.min(100, Math.round(remain / b * 100)));
-  const cls = pace && typeof pace.pct === "number" && pct < pace.pct ? "behind" : "";
+  let cls = "";
+  if (pct <= 20) cls = "danger";
+  else if (pct <= 50) cls = "behind";
   return { remain, pct, width: pct, cls };
 }
 function yen(n) {

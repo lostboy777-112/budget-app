@@ -107,7 +107,14 @@ function testBudgetComparison() {
 
   const tied = budgetRemainPace(100, current.pct, current);
   assert.strictEqual(tied.pct, current.pct);
-  assert.strictEqual(tied.cls, "");
+  assert.strictEqual(tied.cls, "warn");
+
+  // 色は残り割合だけで決まる（残り日数の割合とは比べない）
+  assert.strictEqual(budgetRemainPace(100, 51, current).cls, "");
+  assert.strictEqual(budgetRemainPace(100, 50, current).cls, "warn");
+  assert.strictEqual(budgetRemainPace(100, 21, current).cls, "warn");
+  assert.strictEqual(budgetRemainPace(100, 20, current).cls, "danger");
+  assert.strictEqual(budgetRemainPace(100, 0, current).cls, "danger");
 
   const over = budgetRemainPace(100000, -5000, current);
   assert.strictEqual(over.text, "予算の残り −5%");
@@ -115,9 +122,9 @@ function testBudgetComparison() {
   assert.strictEqual(over.cls, "danger");
 
   const past = pace("2026-10", 2026, 11, 17);
-  assert.strictEqual(budgetRemainPace(100000, 40000, past).cls, "");
+  assert.strictEqual(budgetRemainPace(100000, 40000, past).cls, "warn");
   const future = pace("2026-12", 2026, 11, 17);
-  assert.strictEqual(budgetRemainPace(100000, 40000, future).cls, "");
+  assert.strictEqual(budgetRemainPace(100000, 40000, future).cls, "warn");
 }
 
 function testCategoryRemainBar() {
@@ -149,21 +156,27 @@ function testCategoryRemainBar() {
   const tied = categoryRemainBar(100, 100 - current.pct, current);
   assert.strictEqual(tied.pct, current.pct);
   assert.strictEqual(tied.width, current.pct);
-  assert.strictEqual(tied.cls, "");
+  assert.strictEqual(tied.cls, "behind");
 
   const justUnder = categoryRemainBar(100, 100 - (current.pct - 1), current);
   assert.strictEqual(justUnder.pct, current.pct - 1);
   assert.strictEqual(justUnder.cls, "behind");
 
+  // 色は残り割合だけで決まる（残り日数の割合とは比べない）
+  assert.strictEqual(categoryRemainBar(100, 49, current).cls, "");
+  assert.strictEqual(categoryRemainBar(100, 50, current).cls, "behind");
+  assert.strictEqual(categoryRemainBar(100, 79, current).cls, "behind");
+  assert.strictEqual(categoryRemainBar(100, 80, current).cls, "danger");
+
   const over = categoryRemainBar(100000, 120000, current);
   assert.strictEqual(over.pct, 0);
   assert.strictEqual(over.width, 0);
-  assert.strictEqual(over.cls, "behind");
+  assert.strictEqual(over.cls, "danger");
   assert.strictEqual(over.remain, -20000);
 
   const past = pace("2026-10", 2026, 11, 17);
   assert.strictEqual(past.pct, 0);
-  assert.strictEqual(categoryRemainBar(10000, 15000, past).cls, "");
+  assert.strictEqual(categoryRemainBar(10000, 15000, past).cls, "danger");
   assert.strictEqual(categoryRemainBar(10000, 15000, past).pct, 0);
   assert.strictEqual(categoryRemainBar(10000, 4000, past).pct, 60);
   assert.strictEqual(categoryRemainBar(10000, 4000, past).cls, "");
@@ -176,7 +189,7 @@ function testCategoryRemainBar() {
   assert.strictEqual(futureFull.cls, "");
   const futureSpent = categoryRemainBar(10000, 100, future);
   assert.strictEqual(futureSpent.pct, 99);
-  assert.strictEqual(futureSpent.cls, "behind");
+  assert.strictEqual(futureSpent.cls, "");
 
   const rounded = categoryRemainBar(3, 1, current);
   assert.strictEqual(rounded.pct, 67);
@@ -254,7 +267,7 @@ function testIconsAndManifest() {
   assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="icon-180.png"'));
   assert.ok(html.includes('name="theme-color" content="#1F6B4A"'));
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.ok(sw.includes('const CACHE = "budget-app-v8"'));
+  assert.ok(sw.includes('const CACHE = "budget-app-v9"'));
   assert.ok(sw.includes("./icon-180.png"));
   assert.ok(sw.includes("./icon-192.png"));
   assert.ok(sw.includes("./icon-512.png"));
