@@ -420,8 +420,10 @@ function showBudgets() {
   `).join("");
   const prev = shiftMonth(ym, -1);
   const hasPrev = Object.keys(monthBudget(prev)).length > 0;
+  const nextYm = shiftMonth(ym, 1);
   openSheet(`${monthLabel(ym)}の予算`, `
     ${hasPrev ? `<div class="note"><button class="linkish" id="copyPrev">前月（${monthLabel(prev)}）の予算をコピー</button></div>` : ""}
+    <div class="note"><button class="linkish" id="copyNext">この予算を来月（${monthLabel(nextYm)}）へ複写</button></div>
     ${rows || `<div class="empty">カテゴリがありません</div>`}
     <div class="actions">
       <button class="btn ghost" id="cancelSheet">やめる</button>
@@ -435,6 +437,28 @@ function showBudgets() {
       inp.value = src[inp.dataset.id] || "";
     });
     toast("前月の予算を入れました。保存してください");
+  };
+  const copyNext = $("copyNext");
+  if (copyNext) copyNext.onclick = () => {
+    const srcNext = {};
+    $("sheet").querySelectorAll("input[data-id]").forEach(inp => {
+      const n = Math.round(Number(inp.value));
+      if (Number.isFinite(n) && n > 0) srcNext[inp.dataset.id] = n;
+    });
+    if (!Object.keys(srcNext).length) { toast("複写する予算がありません"); return; }
+    const existing = monthBudget(nextYm);
+    if (Object.keys(existing).length && !confirm(`${monthLabel(nextYm)}の予算はすでに設定されています。上書きしますか？`)) return;
+    const updatedAt = new Date().toISOString();
+    const knownIds = new Set(state.data.categories.map(c => c.id));
+    const beforeKnown = {};
+    Object.keys(existing).forEach(id => {
+      if (knownIds.has(id)) beforeKnown[id] = existing[id];
+    });
+    const events = BudgetSync.budgetDiffEvents(nextYm, beforeKnown, srcNext, catName, updatedAt);
+    state.data.budgets[nextYm] = srcNext;
+    save();
+    enqueueSync(events);
+    toast(`${monthLabel(nextYm)}へ予算を複写しました`);
   };
   $("cancelSheet").onclick = closeSheet;
   $("saveBudgets").onclick = () => {

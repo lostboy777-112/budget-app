@@ -254,7 +254,7 @@ function testIconsAndManifest() {
   assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="icon-180.png"'));
   assert.ok(html.includes('name="theme-color" content="#1F6B4A"'));
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.ok(sw.includes('const CACHE = "budget-app-v7"'));
+  assert.ok(sw.includes('const CACHE = "budget-app-v8"'));
   assert.ok(sw.includes("./icon-180.png"));
   assert.ok(sw.includes("./icon-192.png"));
   assert.ok(sw.includes("./icon-512.png"));
